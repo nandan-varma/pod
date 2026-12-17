@@ -2,12 +2,12 @@
 
 A personal podcast app: discover shows, stream episodes in a persistent player, sync your progress across devices, and publish your own episodes straight to Cloudflare R2. Fully rewritten as a server-rendered **TanStack Start** app running on a single Cloudflare Worker with **D1**, **R2**, **Better Auth** and **Workers Rate Limiting**.
 
-Live at https://pod.nandanvarma.workers.dev (workers.dev only — no custom domain).
+Live at https://pod.nandanvarma.com (custom domain attached to the Worker on production deploys; the workers.dev URL remains available).
 
 ## Features
 
 - **Discover** — editorial home page with a featured episode, featured shows, category chips and the latest episodes from the whole library.
-- **Shows & episodes** — show pages with feed/credit panels (source feed, license, attribution), episode pages with shareable URLs, per-episode Open Graph / Twitter meta tags and JSON-LD (`PodcastEpisode`).
+- **Shows & episodes** — show pages with feed/credit panels (source feed, license, attribution), episode pages with shareable URLs, canonical links plus per-episode Open Graph / Twitter meta tags and JSON-LD (`PodcastEpisode`). All canonical/OG/JSON-LD URLs are built from the request origin at runtime, so they follow whichever host serves the app (`pod.nandanvarma.com`, workers.dev or localhost) with no hardcoded site URL.
 - **Instant search** — FTS5 full-text index over show and episode titles + descriptions, ranked with `bm25`. Open the command palette with `⌘K` / `Ctrl+K` or `/`.
 - **Persistent global player** — survives navigation; play/pause, seek bar with buffered progress, skip ±15s/30s, playback speed (0.75×–2×), volume/mute, Up Next queue, Media Session API (lock screen / hardware keys), keyboard shortcuts (`Space`/`K` play-pause, `←`/`→` seek 5s, `Shift+←/→` or `J`/`L` ±15s, `M` mute, `[`/`]` speed), and a mobile mini player that expands into a full-screen sheet.
 - **Resume position** — stored in `localStorage` for guests and synced to D1 (`playback_progress`) for signed-in listeners, powering the "Continue listening" row.
@@ -73,7 +73,7 @@ pnpm seed:r2                          # download the 4 LibriVox recordings and u
 pnpm dev                              # Vite + Cloudflare Vite plugin on http://localhost:5173
 ```
 
-Local secrets live in `.dev.vars` (gitignored). Only the two secrets are needed locally; `BETTER_AUTH_URL` is set per mode in `cloudflare.config.ts` (`http://localhost:5173` outside production, `https://pod.nandanvarma.workers.dev` for production builds).
+Local secrets live in `.dev.vars` (gitignored). Only the two secrets are needed locally; `BETTER_AUTH_URL` is set per mode in `cloudflare.config.ts` (`http://localhost:5173` outside production, `https://pod.nandanvarma.com` for production builds).
 
 ### Built-Worker preview
 
@@ -86,17 +86,17 @@ The preview serves the production build from `.cloudflare/output/v1/workers/defa
 
 ## Cloudflare resources & deployment
 
-`cloudflare.config.ts` declares the Worker and all bindings:
+`cloudflare.config.ts` declares the Worker and all bindings. In production mode it also sets `domains: ["pod.nandanvarma.com"]`; the `nandanvarma.com` zone lives in the same Cloudflare account, so `cf deploy` attaches the custom domain automatically (no manual DNS record needed). Non-production modes declare no custom domains.
 
-| Binding              | Kind            | Value                                                                           |
-| -------------------- | --------------- | ------------------------------------------------------------------------------- |
-| `DB`                 | D1              | id `43e9d34e-3264-4b3d-a175-b5f2bce316da`, name `pod`                           |
-| `AUDIO`              | R2              | bucket `pod-audio`                                                              |
-| `AUTH_RATE_LIMIT`    | Rate limit      | namespace `1001`, 20 requests / 60 s                                            |
-| `UPLOAD_RATE_LIMIT`  | Rate limit      | namespace `1002`, 120 requests / 60 s                                           |
-| `BETTER_AUTH_SECRET` | Secret          | Better Auth signing secret (generate with `openssl rand -base64 32`)            |
-| `UPLOADER_EMAILS`    | Secret          | Comma-separated allow-list of uploader emails (never committed)                 |
-| `BETTER_AUTH_URL`    | Text (per mode) | production: `https://pod.nandanvarma.workers.dev`; dev: `http://localhost:5173` |
+| Binding              | Kind            | Value                                                                   |
+| -------------------- | --------------- | ----------------------------------------------------------------------- |
+| `DB`                 | D1              | id `43e9d34e-3264-4b3d-a175-b5f2bce316da`, name `pod`                   |
+| `AUDIO`              | R2              | bucket `pod-audio`                                                      |
+| `AUTH_RATE_LIMIT`    | Rate limit      | namespace `1001`, 20 requests / 60 s                                    |
+| `UPLOAD_RATE_LIMIT`  | Rate limit      | namespace `1002`, 120 requests / 60 s                                   |
+| `BETTER_AUTH_SECRET` | Secret          | Better Auth signing secret (generate with `openssl rand -base64 32`)    |
+| `UPLOADER_EMAILS`    | Secret          | Comma-separated allow-list of uploader emails (never committed)         |
+| `BETTER_AUTH_URL`    | Text (per mode) | production: `https://pod.nandanvarma.com`; dev: `http://localhost:5173` |
 
 One-time setup (the owner does this; this branch does not deploy):
 

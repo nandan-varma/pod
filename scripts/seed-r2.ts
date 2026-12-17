@@ -15,7 +15,7 @@ import { ARCHIVE_DOWNLOAD_BASE, PUBLIC_DOMAIN_EPISODES, PUBLIC_DOMAIN_SHOW } fro
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const BUCKET = "pod-audio"
-const USER_AGENT = "PodSeedR2/1.0 (+https://pod.nandanvarma.workers.dev)"
+const USER_AGENT = "PodSeedR2/1.0 (+https://pod.nandanvarma.com)"
 const remote = process.argv.includes("--remote")
 
 async function download(url: string): Promise<Uint8Array> {

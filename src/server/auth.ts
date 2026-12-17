@@ -13,7 +13,8 @@ export function createAuth() {
   return betterAuth({
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
-    // Local dev / preview always runs on localhost:5173, including builds made in production mode.
+    // BETTER_AUTH_URL is the production origin (https://pod.nandanvarma.com) from cloudflare.config.ts;
+    // localhost stays trusted for dev/preview, including production-mode builds served on :5173.
     trustedOrigins: [env.BETTER_AUTH_URL, "http://localhost:5173", "http://127.0.0.1:5173"],
     database: drizzleAdapter(db, { provider: "sqlite", schema }),
     emailAndPassword: {
