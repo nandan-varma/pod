@@ -1,7 +1,9 @@
 import { createAuthClient } from "better-auth/react"
 
+// Browser requests go to the same origin serving the app; SSR never issues auth requests (loaders
+// resolve the viewer), so no origin is needed on the server.
 export const authClient = createAuthClient({
-  baseURL: typeof window === "undefined" ? "http://localhost:5173" : window.location.origin,
+  ...(typeof window === "undefined" ? {} : { baseURL: window.location.origin }),
 })
 
 export function authErrorMessage(error: unknown, fallback: string): string {

@@ -16,11 +16,19 @@ export const Route = createFileRoute("/")({
   pendingComponent: PageSkeleton,
   errorComponent: PageError,
   head: ({ loaderData }) => {
-    const image = absoluteUrl(loaderData?.hero?.artworkUrl)
+    const origin = loaderData?.origin
+    const image = absoluteUrl(loaderData?.hero?.artworkUrl, origin)
     return {
       meta: [
         { title: SITE_TITLE },
         { name: "description", content: SITE_DESCRIPTION },
+        ...(origin
+          ? [
+              { property: "og:url", content: `${origin}/` },
+              { name: "twitter:title", content: SITE_TITLE },
+              { name: "twitter:description", content: SITE_DESCRIPTION },
+            ]
+          : []),
         ...(image
           ? [
               { property: "og:image", content: image },
@@ -28,6 +36,7 @@ export const Route = createFileRoute("/")({
             ]
           : []),
       ],
+      links: origin ? [{ rel: "canonical", href: `${origin}/` }] : [],
     }
   },
   component: HomePage,

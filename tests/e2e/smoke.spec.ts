@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import {
   audioCurrentTime,
+  BASE_URL,
   collectPageErrors,
   makeWav,
   signInOrSignUp,
@@ -239,12 +240,12 @@ test.describe("Pod smoke flows", () => {
     await expect(page.getByRole("heading", { name: "Uploader access required" })).toBeVisible()
 
     const init = await page.request.post("/api/uploads/init", {
-      headers: { origin: "http://localhost:5173" },
+      headers: { origin: BASE_URL },
       data: { filename: "a.wav", contentType: "audio/wav", sizeBytes: 1000 },
     })
     expect(init.status()).toBe(403)
     const cover = await page.request.post("/api/cover", {
-      headers: { origin: "http://localhost:5173", "content-type": "image/png" },
+      headers: { origin: BASE_URL, "content-type": "image/png" },
       data: TINY_PNG,
     })
     expect(cover.status()).toBe(403)

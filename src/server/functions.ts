@@ -27,34 +27,39 @@ import { isAllowedAudioKey, isAllowedCoverKey } from "@/server/storage"
 // ---------------------------------------------------------------------------
 
 export const getHomeDataFn = createServerFn({ method: "GET" }).handler(async () => {
-  const [{ getSessionUser }, { getHomeData }] = await Promise.all([
+  const [{ getSessionUser, getRequestOrigin }, { getHomeData }] = await Promise.all([
     import("@/server/session"),
     import("@/server/queries"),
   ])
   const user = await getSessionUser()
-  return getHomeData(user?.id ?? null)
+  return { ...(await getHomeData(user?.id ?? null)), origin: getRequestOrigin() }
 })
 
 export const getShowPageFn = createServerFn({ method: "GET" })
   .validator(z.object({ slug: z.string().trim().min(1).max(200) }))
   .handler(async ({ data }) => {
-    const [{ getSessionUser }, { getShowPageData }] = await Promise.all([
+    const [{ getSessionUser, getRequestOrigin }, { getShowPageData }] = await Promise.all([
       import("@/server/session"),
       import("@/server/queries"),
     ])
     const user = await getSessionUser()
-    return getShowPageData(data.slug, user ? { id: user.id, email: user.email } : null)
+    const page = await getShowPageData(data.slug, user ? { id: user.id, email: user.email } : null)
+    return page ? { ...page, origin: getRequestOrigin() } : null
   })
 
 export const getEpisodePageFn = createServerFn({ method: "GET" })
   .validator(z.object({ slug: z.string().trim().min(1).max(260) }))
   .handler(async ({ data }) => {
-    const [{ getSessionUser }, { getEpisodePageData }] = await Promise.all([
+    const [{ getSessionUser, getRequestOrigin }, { getEpisodePageData }] = await Promise.all([
       import("@/server/session"),
       import("@/server/queries"),
     ])
     const user = await getSessionUser()
-    return getEpisodePageData(data.slug, user ? { id: user.id, email: user.email } : null)
+    const page = await getEpisodePageData(
+      data.slug,
+      user ? { id: user.id, email: user.email } : null,
+    )
+    return page ? { ...page, origin: getRequestOrigin() } : null
   })
 
 export const getLibraryFn = createServerFn({ method: "GET" }).handler(async () => {

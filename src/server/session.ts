@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers"
-import { getRequestHeaders } from "@tanstack/react-start/server"
+import { getRequestHeaders, getRequestUrl } from "@tanstack/react-start/server"
 import { createAuth } from "@/server/auth"
 import { isUploaderEmail } from "@/server/uploaders"
 
@@ -15,6 +15,11 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const auth = createAuth()
   const session = await auth.api.getSession({ headers: getRequestHeaders() })
   return (session?.user as SessionUser | undefined) ?? null
+}
+
+/** Public origin (scheme + host) of the current request, e.g. https://pod.nandanvarma.com. */
+export function getRequestOrigin(): string {
+  return new URL(getRequestUrl()).origin
 }
 
 export async function requireUser(): Promise<SessionUser> {

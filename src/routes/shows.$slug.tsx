@@ -33,12 +33,13 @@ export const Route = createFileRoute("/shows/$slug")({
   errorComponent: PageError,
   head: ({ loaderData }) => {
     if (!loaderData) return {}
-    const { show } = loaderData
+    const { show, origin } = loaderData
     const description = truncate(
       show.description || `Listen to ${show.title} on ${SITE_NAME}.`,
       180,
     )
-    const image = absoluteUrl(show.artworkUrl)
+    const image = absoluteUrl(show.artworkUrl, origin)
+    const url = `${origin}/shows/${show.slug}`
     const title = `${show.title} · ${SITE_NAME}`
     return {
       meta: [
@@ -47,6 +48,7 @@ export const Route = createFileRoute("/shows/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
+        { property: "og:url", content: url },
         ...(image
           ? [
               { property: "og:image", content: image },
@@ -57,6 +59,7 @@ export const Route = createFileRoute("/shows/$slug")({
             ]
           : []),
       ],
+      links: [{ rel: "canonical", href: url }],
     }
   },
   component: ShowPage,

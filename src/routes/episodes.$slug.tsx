@@ -22,7 +22,7 @@ import { useViewer } from "@/components/session-context"
 import { Button } from "@/components/ui/button"
 import { formatDateLong, formatDuration } from "@/lib/format"
 import { writeLocalProgress } from "@/lib/player-utils"
-import { absoluteUrl, SITE_NAME, SITE_URL, truncate } from "@/lib/site"
+import { absoluteUrl, SITE_NAME, truncate } from "@/lib/site"
 import { getEpisodePageFn, toggleFavoriteFn } from "@/server/functions"
 
 export const Route = createFileRoute("/episodes/$slug")({
@@ -35,14 +35,14 @@ export const Route = createFileRoute("/episodes/$slug")({
   errorComponent: PageError,
   head: ({ loaderData }) => {
     if (!loaderData) return {}
-    const { episode, show } = loaderData
+    const { episode, show, origin } = loaderData
     const description = truncate(
       episode.description || `Listen to ${episode.title} from ${show.title} on ${SITE_NAME}.`,
       180,
     )
-    const image = absoluteUrl(episode.artworkUrl ?? show.artworkUrl)
+    const image = absoluteUrl(episode.artworkUrl ?? show.artworkUrl, origin)
     const title = `${episode.title} · ${show.title} · ${SITE_NAME}`
-    const url = `${SITE_URL}/episodes/${episode.slug}`
+    const url = `${origin}/episodes/${episode.slug}`
     const jsonLd = {
       "@context": "https://schema.org",
       "@type": "PodcastEpisode",
@@ -54,11 +54,11 @@ export const Route = createFileRoute("/episodes/$slug")({
       partOfSeries: {
         "@type": "PodcastSeries",
         name: show.title,
-        url: `${SITE_URL}/shows/${show.slug}`,
+        url: `${origin}/shows/${show.slug}`,
       },
       associatedMedia: {
         "@type": "MediaObject",
-        contentUrl: absoluteUrl(episode.audioUrl),
+        contentUrl: absoluteUrl(episode.audioUrl, origin),
         encodingFormat: episode.audioKind === "external" ? "audio/mpeg" : undefined,
       },
       ...(image ? { image } : {}),
@@ -82,6 +82,7 @@ export const Route = createFileRoute("/episodes/$slug")({
             ]
           : []),
       ],
+      links: [{ rel: "canonical", href: url }],
       scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
     }
   },

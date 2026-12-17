@@ -19,7 +19,7 @@ import {
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const SEED_TIMESTAMP = Date.UTC(2026, 11, 17, 0, 0, 0)
-const USER_AGENT = "PodSeedBuilder/1.0 (+https://pod.nandanvarma.workers.dev)"
+const USER_AGENT = "PodSeedBuilder/1.0 (+https://pod.nandanvarma.com)"
 const MIN_EPISODES_PER_FEED = 5
 const MIN_ARTWORK_PX = 1000
 
