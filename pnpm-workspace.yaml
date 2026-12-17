@@ -10,3 +10,6 @@ minimumReleaseAgeExclude:
   - "@tanstack/query-core@5.108.8"
   - "@tanstack/react-query@5.108.8"
   - lucide-react@1.94.0
+# Remove once drizzle-kit drops @esbuild-kit/core-utils (which pins esbuild ~0.18.20)
+overrides:
+  "esbuild@<0.25.0": "~0.25.12"
