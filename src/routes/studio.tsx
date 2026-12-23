@@ -26,6 +26,7 @@ export const Route = createFileRoute("/studio")({
   head: () => ({
     meta: [
       { title: "Studio · Pod" },
+      { name: "robots", content: "noindex" },
       { name: "description", content: "Manage the shows and episodes you published on Pod." },
     ],
   }),

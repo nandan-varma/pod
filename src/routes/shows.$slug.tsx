@@ -36,11 +36,20 @@ export const Route = createFileRoute("/shows/$slug")({
     const { show, origin } = loaderData
     const description = truncate(
       show.description || `Listen to ${show.title} on ${SITE_NAME}.`,
-      180,
+      155,
     )
     const image = absoluteUrl(show.artworkUrl, origin)
     const url = `${origin}/shows/${show.slug}`
     const title = `${show.title} · ${SITE_NAME}`
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "PodcastSeries",
+      name: show.title,
+      description,
+      url,
+      ...(image ? { image } : {}),
+      author: { "@type": "Person", name: show.author },
+    }
     return {
       meta: [
         { title },
@@ -60,6 +69,7 @@ export const Route = createFileRoute("/shows/$slug")({
           : []),
       ],
       links: [{ rel: "canonical", href: url }],
+      scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
     }
   },
   component: ShowPage,

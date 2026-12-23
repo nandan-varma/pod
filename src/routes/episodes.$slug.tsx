@@ -38,10 +38,10 @@ export const Route = createFileRoute("/episodes/$slug")({
     const { episode, show, origin } = loaderData
     const description = truncate(
       episode.description || `Listen to ${episode.title} from ${show.title} on ${SITE_NAME}.`,
-      180,
+      155,
     )
     const image = absoluteUrl(episode.artworkUrl ?? show.artworkUrl, origin)
-    const title = `${episode.title} · ${show.title} · ${SITE_NAME}`
+    const title = `${truncate(episode.title, 52)} · ${SITE_NAME}`
     const url = `${origin}/episodes/${episode.slug}`
     const jsonLd = {
       "@context": "https://schema.org",

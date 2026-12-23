@@ -27,6 +27,7 @@ export const Route = createFileRoute("/library")({
   head: () => ({
     meta: [
       { title: "Your library · Pod" },
+      { name: "robots", content: "noindex" },
       {
         name: "description",
         content:

@@ -18,17 +18,32 @@ export const Route = createFileRoute("/")({
   head: ({ loaderData }) => {
     const origin = loaderData?.origin
     const image = absoluteUrl(loaderData?.hero?.artworkUrl, origin)
+    const url = origin ? `${origin}/` : null
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      name: "Pod",
+      description: SITE_DESCRIPTION,
+      url: url ?? "https://pod.nandanvarma.com/",
+      applicationCategory: "EntertainmentApplication",
+      operatingSystem: "Web",
+      author: {
+        "@type": "Person",
+        name: "Nandan Varma",
+        url: "https://www.nandan.fyi",
+      },
+    }
     return {
       meta: [
         { title: SITE_TITLE },
         { name: "description", content: SITE_DESCRIPTION },
-        ...(origin
-          ? [
-              { property: "og:url", content: `${origin}/` },
-              { name: "twitter:title", content: SITE_TITLE },
-              { name: "twitter:description", content: SITE_DESCRIPTION },
-            ]
-          : []),
+        { property: "og:title", content: SITE_TITLE },
+        { property: "og:description", content: SITE_DESCRIPTION },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(url ? [{ property: "og:url", content: url }] : []),
+        { name: "twitter:title", content: SITE_TITLE },
+        { name: "twitter:description", content: SITE_DESCRIPTION },
         ...(image
           ? [
               { property: "og:image", content: image },
@@ -36,7 +51,8 @@ export const Route = createFileRoute("/")({
             ]
           : []),
       ],
-      links: origin ? [{ rel: "canonical", href: `${origin}/` }] : [],
+      links: url ? [{ rel: "canonical", href: url }] : [],
+      scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
     }
   },
   component: HomePage,

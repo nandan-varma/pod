@@ -1,2 +1,12 @@
 User-agent: *
 Allow: /
+Allow: /shows
+Allow: /episodes/
+Disallow: /library
+Disallow: /studio
+Disallow: /upload
+Disallow: /login
+Disallow: /signup
+Disallow: /api/
+
+Sitemap: https://pod.nandanvarma.com/sitemap.xml

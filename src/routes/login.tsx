@@ -22,6 +22,7 @@ export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       { title: "Sign in · Pod" },
+      { name: "robots", content: "noindex" },
       {
         name: "description",
         content: "Sign in to Pod to sync your listening progress, favorites and Up Next queue.",

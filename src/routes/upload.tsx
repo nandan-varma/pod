@@ -22,6 +22,7 @@ export const Route = createFileRoute("/upload")({
   head: () => ({
     meta: [
       { title: "Publish an episode · Pod" },
+      { name: "robots", content: "noindex" },
       {
         name: "description",
         content: "Upload audio to Pod or publish an episode from an external URL.",

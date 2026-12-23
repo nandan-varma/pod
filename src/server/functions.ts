@@ -540,8 +540,11 @@ export const getViewerFn = createServerFn({ method: "GET" }).handler(async () =>
 })
 
 export const getShowsIndexFn = createServerFn({ method: "GET" }).handler(async () => {
-  const { getShowsIndexData } = await import("@/server/queries")
-  return getShowsIndexData()
+  const [{ getShowsIndexData }, { getRequestOrigin }] = await Promise.all([
+    import("@/server/queries"),
+    import("@/server/session"),
+  ])
+  return { ...(await getShowsIndexData()), origin: getRequestOrigin() }
 })
 
 export const getQueueFn = createServerFn({ method: "GET" }).handler(async () => {

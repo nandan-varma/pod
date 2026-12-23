@@ -5,7 +5,6 @@ import { PageError, PageSkeleton } from "@/components/page-states"
 import { SectionHeading } from "@/components/section-heading"
 import { ShowCard } from "@/components/show-card"
 import { Button } from "@/components/ui/button"
-import { SITE_DESCRIPTION } from "@/lib/site"
 import { getShowsIndexFn } from "@/server/functions"
 
 interface ShowsSearch {
@@ -22,12 +21,40 @@ export const Route = createFileRoute("/shows/")({
   loader: () => getShowsIndexFn(),
   pendingComponent: PageSkeleton,
   errorComponent: PageError,
-  head: () => ({
-    meta: [
-      { title: "All shows · Pod" },
-      { name: "description", content: `Browse every show in the Pod library. ${SITE_DESCRIPTION}` },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    const origin = loaderData?.origin
+    const url = origin ? `${origin}/shows` : null
+    const title = "Browse all shows · Pod"
+    const description =
+      "Browse every podcast show in Pod, from science and technology to history, design, news, storytelling and music."
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "Pod",
+      description,
+      url: url ?? "https://pod.nandanvarma.com/shows",
+      author: {
+        "@type": "Person",
+        name: "Nandan Varma",
+        url: "https://www.nandan.fyi",
+      },
+    }
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
+        ...(url ? [{ property: "og:url", content: url }] : []),
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+      ],
+      links: url ? [{ rel: "canonical", href: url }] : [],
+      scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
+    }
+  },
   component: ShowsIndexPage,
 })
 

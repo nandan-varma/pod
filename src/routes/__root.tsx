@@ -139,6 +139,12 @@ function SiteFooter() {
           <Link to="/upload" className="hover:text-foreground hover:underline">
             Publish
           </Link>
+          <a
+            href="https://www.nandan.fyi/projects/podcasts"
+            className="hover:text-foreground hover:underline"
+          >
+            by Nandan Varma
+          </a>
         </nav>
       </div>
     </footer>
